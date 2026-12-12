@@ -850,9 +850,20 @@
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
 
-    .candle.blown .flame {
-      opacity: 0;
-      transform: translateX(-50%) scale(0.2);
+    .candle.bright-light .flame {
+      transform: translateX(-50%) scale(1.42);
+      background: radial-gradient(circle at 50% 65%, #ffffff 0%, #fff3a1 38%, #ffb703 75%, #fb8500 100%);
+      box-shadow:
+        0 0 28px rgba(255, 230, 128, 1),
+        0 0 56px rgba(255, 195, 0, 0.85),
+        0 0 90px rgba(255, 160, 0, 0.55);
+    }
+
+    .cake-card.lit-glow {
+      box-shadow:
+        var(--shadow-glow),
+        0 0 60px rgba(255, 214, 102, 0.42);
+      border-color: rgba(253, 224, 71, 0.78);
     }
 
     @keyframes flicker {
@@ -1845,16 +1856,16 @@
     <section class="reveal">
       <div class="section-head">
         <span class="section-tag">Make A Wish</span>
-        <h2 class="section-title">Blow Out Your 19th Birthday Candles 🕯️</h2>
-        <p class="section-sub">Tap each candle (or click the button) to make your birthday wish!</p>
+        <h2 class="section-title">Light Up Your 19th Birthday Candles 🕯️✨</h2>
+        <p class="section-sub">Tap each candle (or click Add Light) so your life shines even brighter!</p>
       </div>
 
-      <div class="cake-card">
+      <div class="cake-card" id="cake-card">
         <div class="cake-stage">
           <div class="candles-row" id="candles-row">
-            <div class="candle" title="Tap candle 1"><span class="flame"></span></div>
-            <div class="candle" title="Tap candle 2"><span class="flame"></span></div>
-            <div class="candle" title="Tap candle 3"><span class="flame"></span></div>
+            <div class="candle" title="Tap to add light to candle 1"><span class="flame"></span></div>
+            <div class="candle" title="Tap to add light to candle 2"><span class="flame"></span></div>
+            <div class="candle" title="Tap to add light to candle 3"><span class="flame"></span></div>
           </div>
           <div class="cake-tier tier-top"><div class="cake-icing"></div></div>
           <div class="cake-tier tier-mid">SHAMITHA • 19 🍫✨</div>
@@ -1869,14 +1880,17 @@
           <div class="cake-plate"></div>
         </div>
 
-        <button type="button" class="btn-primary" id="blow-candles-btn">
-          🌬️ Blow Out Candles &amp; Make a Wish
+        <button type="button" class="btn-primary" id="add-light-btn">
+          ✨ Add Light 🕯️
         </button>
 
         <div class="wish-reveal-box" id="wish-reveal-box">
-          <strong style="color: var(--berry); font-size: 1.08rem;">🎉 Happy 19th Birthday, En Ammu!</strong>
+          <strong style="color: #fde047; font-size: 1.15rem; display: block; margin-bottom: 6px;">
+            ✨ Your life should be filled with light! 🕯️💛
+          </strong>
+          <strong style="color: var(--berry); font-size: 1.02rem;">🎉 Happy 19th Birthday, En Ammu!</strong>
           <p style="margin-top: 8px; color: var(--cocoa-soft); line-height: 1.65;">
-            May every prayer in your heart come true this year. And whatever happens, remember Siva's promise: <em>"Until I'm alive, you will never be unloved."</em> 🍫💖
+            May every single day ahead glow with joy, peace, and endless smiles. And remember Siva's promise: <em>"Until I'm alive, you will never be unloved."</em> 🍫💖
           </p>
         </div>
       </div>
@@ -2492,43 +2506,41 @@
       setInterval(tick, 1000);
     })();
 
-    /* ── Interactive Cake Candles ── */
+    /* ── Interactive Cake Candles (Add Light) ── */
     (function initCake() {
+      const cakeCard = document.getElementById('cake-card');
       const candles = Array.from(document.querySelectorAll('.candle'));
-      const blowBtn = document.getElementById('blow-candles-btn');
+      const addLightBtn = document.getElementById('add-light-btn');
       const wishBox = document.getElementById('wish-reveal-box');
-      let allBlown = false;
+      let litShown = false;
 
-      function checkCandles() {
-        if (candles.every(c => c.classList.contains('blown')) && !allBlown) {
-          allBlown = true;
+      function lightCandle(c) {
+        c.classList.add('bright-light');
+        if (cakeCard) cakeCard.classList.add('lit-glow');
+        if (!litShown && candles.every(item => item.classList.contains('bright-light'))) {
+          litShown = true;
           wishBox.classList.add('show');
-          blowBtn.textContent = '✨ Candles Relight (Make Another Wish!)';
+          addLightBtn.textContent = '✨ Add More Light 🕯️💛';
           celebrationBurst();
         }
       }
 
       candles.forEach(c => {
         c.addEventListener('click', (e) => {
-          c.classList.add('blown');
-          spawnTapBurst(e.clientX, e.clientY, '💨✨');
-          checkCandles();
+          lightCandle(c);
+          spawnTapBurst(e.clientX, e.clientY, '✨🕯️💛');
         });
       });
 
-      blowBtn.addEventListener('click', () => {
-        if (!allBlown) {
-          candles.forEach((c, idx) => {
-            setTimeout(() => {
-              c.classList.add('blown');
-              checkCandles();
-            }, idx * 140);
-          });
-        } else {
-          allBlown = false;
-          candles.forEach(c => c.classList.remove('blown'));
-          wishBox.classList.remove('show');
-          blowBtn.textContent = '🌬️ Blow Out Candles & Make a Wish';
+      addLightBtn.addEventListener('click', (e) => {
+        candles.forEach((c, idx) => {
+          setTimeout(() => {
+            lightCandle(c);
+          }, idx * 130);
+        });
+        spawnTapBurst(e.clientX, e.clientY, '✨💛🌟');
+        if (litShown) {
+          fireConfetti({ particleCount: 75, spread: 85, origin: { y: 0.6 } });
         }
       });
     })();
